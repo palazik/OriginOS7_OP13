@@ -1,0 +1,22 @@
+# binpatch table: offset old(hex bytes, file order) new
+# target: /odm/bin/hw/vendor.oplus.hardware.biometrics.fingerprint@2.1-service_uff
+# same result as fingerprint/tools/patch_fp_hal.py: finger down/up -> onAcquired(VENDOR, 1/2)
+0x3b2ec 681b40b9 887f42f9
+0x3b2f0 1f090071 002940f9
+0x3b2f4 eb000054 e00000b4
+0x3b2f8 81feff90 e1008052
+0x3b2fc 212c1091 42008052
+0x3b300 62feffd0 080040f9
+0x3b304 42502f91 092140f9
+0x3b308 80008052 a82302d1
+0x3b30c c95c0194 20013fd6
+0x3b358 681b40b9 1f2003d5
+0x3b360 1f090071 887f42f9
+0x3b364 0b010054 002940f9
+0x3b368 81feff90 e00000b4
+0x3b36c 212c1091 e1008052
+0x3b370 62fefff0 22008052
+0x3b374 42583791 080040f9
+0x3b378 80008052 092140f9
+0x3b37c e30313aa a82302d1
+0x3b380 ac5c0194 20013fd6

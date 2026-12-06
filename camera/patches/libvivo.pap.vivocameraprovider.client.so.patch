@@ -1,0 +1,4 @@
+# binpatch table: offset old(hex bytes, file order) new
+# target: /system/lib64/libvivo.pap.vivocameraprovider.client.so
+# 0x4ef0: bl AServiceManager_waitForService -> mov x0,xzr ("connect failed" path)
+0x4ef0 4e060094 e0031faa

@@ -1,0 +1,149 @@
+--- a/vendor/etc/vintf/manifest_sun.xml
++++ b/vendor/etc/vintf/manifest_sun.xml
+@@ -15,7 +15,6 @@
+             <name>IVivoASEm</name>
+             <instance>default</instance>
+         </interface>
+-        <fqname>@1.0::IVivoASEm/default</fqname>
+     </hal>
+     <hal format="hidl">
+         <name>vendor.factory.hardware.vivoem</name>
+@@ -25,7 +24,6 @@
+             <name>IVivoEm</name>
+             <instance>default</instance>
+         </interface>
+-        <fqname>@1.0::IVivoEm/default</fqname>
+     </hal>
+     <hal format="hidl">
+         <name>vendor.vivo.hardware.bbklog</name>
+@@ -35,7 +33,6 @@
+             <name>IBbklog</name>
+             <instance>default</instance>
+         </interface>
+-        <fqname>@1.0::IBbklog/default</fqname>
+     </hal>
+     <hal format="hidl">
+         <name>vendor.vivo.hardware.bbkts</name>
+@@ -45,7 +42,6 @@
+             <name>IBbkts</name>
+             <instance>default</instance>
+         </interface>
+-        <fqname>@1.0::IBbkts/default</fqname>
+     </hal>
+     <hal format="aidl">
+         <name>vendor.vivo.hardware.biometrics.analysis</name>
+@@ -59,17 +55,6 @@
+             <name>ICapacityKey</name>
+             <instance>default</instance>
+         </interface>
+-        <fqname>@1.0::ICapacityKey/default</fqname>
+-    </hal>
+-    <hal format="hidl">
+-        <name>vendor.vivo.hardware.configstore</name>
+-        <transport>hwbinder</transport>
+-        <version>1.0</version>
+-        <interface>
+-            <name>IVivoConfigStore</name>
+-            <instance>default</instance>
+-        </interface>
+-        <fqname>@1.0::IVivoConfigStore/default</fqname>
+     </hal>
+     <hal format="hidl">
+         <name>vendor.vivo.hardware.digitalkey</name>
+@@ -79,7 +64,6 @@
+             <name>IDigitalkey</name>
+             <instance>default</instance>
+         </interface>
+-        <fqname>@1.0::IDigitalkey/default</fqname>
+     </hal>
+     <hal format="hidl" override="true">
+         <name>vendor.vivo.hardware.eid</name>
+@@ -89,7 +73,6 @@
+             <name>IEidDevice</name>
+             <instance>default</instance>
+         </interface>
+-        <fqname>@1.0::IEidDevice/default</fqname>
+     </hal>
+     <hal format="hidl">
+         <name>vendor.vivo.hardware.lcmctl</name>
+@@ -99,7 +82,6 @@
+             <name>ILcmCtl</name>
+             <instance>default</instance>
+         </interface>
+-        <fqname>@1.0::ILcmCtl/default</fqname>
+     </hal>
+     <hal format="hidl">
+         <name>vendor.vivo.hardware.omnipotentservice</name>
+@@ -109,7 +91,6 @@
+             <name>IOmnipotentService</name>
+             <instance>default</instance>
+         </interface>
+-        <fqname>@1.0::IOmnipotentService/default</fqname>
+     </hal>
+     <hal format="hidl">
+         <name>vendor.vivo.hardware.sectee</name>
+@@ -119,7 +100,6 @@
+             <name>ISecTee</name>
+             <instance>default</instance>
+         </interface>
+-        <fqname>@1.0::ISecTee/default</fqname>
+     </hal>
+     <hal format="hidl">
+         <name>vendor.vivo.hardware.tam</name>
+@@ -129,7 +109,6 @@
+             <name>ITamNative</name>
+             <instance>default</instance>
+         </interface>
+-        <fqname>@1.0::ITamNative/default</fqname>
+     </hal>
+     <hal format="hidl">
+         <name>vendor.vivo.hardware.trust</name>
+@@ -139,7 +118,6 @@
+             <name>ITrust</name>
+             <instance>default</instance>
+         </interface>
+-        <fqname>@1.0::ITrust/default</fqname>
+     </hal>
+     <hal format="aidl">
+         <name>vendor.vivo.hardware.vcode</name>
+@@ -153,7 +131,6 @@
+             <name>ICustom</name>
+             <instance>default</instance>
+         </interface>
+-        <fqname>@2.0::ICustom/default</fqname>
+     </hal>
+     <hal format="hidl">
+         <name>vendor.vivo.hardware.vdtf</name>
+@@ -163,7 +140,6 @@
+             <name>IVdtf</name>
+             <instance>default</instance>
+         </interface>
+-        <fqname>@1.0::IVdtf/default</fqname>
+     </hal>
+     <hal format="hidl">
+         <name>vendor.vivo.hardware.vgnss</name>
+@@ -173,7 +149,6 @@
+             <name>IVgnss</name>
+             <instance>default</instance>
+         </interface>
+-        <fqname>@1.0::IVgnss/default</fqname>
+     </hal>
+     <hal format="hidl">
+         <name>vendor.vivo.hardware.vmediametrics</name>
+@@ -187,8 +162,6 @@
+             <name>IVMediaMetricsTransfer</name>
+             <instance>default</instance>
+         </interface>
+-        <fqname>@1.0::IVMediaMetrics/default</fqname>
+-        <fqname>@1.0::IVMediaMetricsTransfer/default</fqname>
+     </hal>
+     <hal format="hidl">
+         <name>vendor.vivo.hardware.vperf</name>
+@@ -198,7 +171,6 @@
+             <name>IVPerf</name>
+             <instance>default</instance>
+         </interface>
+-        <fqname>@1.0::IVPerf/default</fqname>
+     </hal>
+     <sepolicy>
+         <version>202404</version>

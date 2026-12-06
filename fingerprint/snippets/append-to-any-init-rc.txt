@@ -1,0 +1,20 @@
+Append this to any .rc file already under /system/etc/init/ (editing an
+existing .rc is a content-only change, so it needs no new fs_config entry).
+
+# Report an under-display fingerprint sensor without patching any .jar.
+# vivo's PropertiesCreator reads /sys/fp_id/fp_id first; that path cannot
+# exist on a ported device, and when the read fails it falls back to
+# Settings.System (fp_type / fp_manufacturer / fp_module).  Seeding those
+# three makes the stock vivo-services.jar report the right sensor.
+# This has to land before AuthService registers sensors, hence post-fs-data;
+# the script polls until SettingsProvider is answering.
+service port_fod_type /system/bin/sh /system/etc/port_fod_type.sh
+    class main
+    user root
+    group root
+    seclabel u:r:shell:s0
+    oneshot
+    disabled
+
+on post-fs-data
+    start port_fod_type

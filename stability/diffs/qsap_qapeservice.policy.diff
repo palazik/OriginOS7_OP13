@@ -1,0 +1,20 @@
+--- a/vendor/etc/seccomp_policy/qsap_qapeservice.policy
++++ b/vendor/etc/seccomp_policy/qsap_qapeservice.policy
+@@ -69,3 +69,17 @@
+ # added after manual check
+ setpriority: 1
+ pselect6: 1
++# OP13 port round 10: syscalls newer bionic (Android 17 runtime APEX) may issue
++clone3: 1
++rseq: 1
++membarrier: 1
++set_robust_list: 1
++prlimit64: 1
++clock_nanosleep: 1
++getppid: 1
++sched_yield: 1
++statx: 1
++close_range: 1
++faccessat2: 1
++tgkill: 1
++lseek: 1

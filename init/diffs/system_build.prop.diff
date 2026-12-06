@@ -1,0 +1,100 @@
+--- a/system/build.prop
++++ b/system/build.prop
+@@ -176,7 +176,7 @@
+ #Expose aux camera for below packages
+ vendor.camera.aux.packagelist=org.codeaurora.snapcam
+ #Add snapcam in privapp list
+-persist.vendor.camera.privapp.list=org.codeaurora.snapcam
++persist.vendor.camera.privapp.list=org.codeaurora.snapcam,com.oplus.camera
+ #enable IZat OptInApp overlay
+ persist.vendor.overlay.izat.optin=rro
+ # Property for backup NTP Server
+@@ -192,7 +192,7 @@
+ #Disable MTE Async for system server
+ arm64.memtag.process.system_server=off
+ # Disable blur on app launch
+-ro.launcher.blur.appLaunch=0
++ro.launcher.blur.appLaunch=1
+ #System Enable QCOM enhanced feature
+ ro.vendor.qti.va_aosp.support=1
+ ####################################
+@@ -338,7 +338,7 @@
+ persist.log.tag.QMI_FW=S
+ persist.vendor.vivo.wfc.delay_wifi=1
+ persist.vendor.radio.poweron_opt=1
+-persist.camera.privapp.list=org.codeaurora.snapcam,com.android.camera
++persist.camera.privapp.list=org.codeaurora.snapcam,com.android.camera,com.oplus.camera
+ persist.vivo.phone.wfd=Have_wfd
+ persist.vivo.audio.record.volumeproc.enable=true
+ persist.vendor.sensors.logger.enabled=1
+@@ -446,7 +446,7 @@
+ ro.config.casually_sound=/system/media/audio/ui/casually_remove.ogg
+ ro.sys.vivo.isEnableDeepwipe=true
+ debug.sf.enable_re_async=true
+-vendor.camera.aux.packagelist=com.vivo.alphacamera,com.android.camera,com.vivo.bsptest,com.iqoo.engineermode
++vendor.camera.aux.packagelist=com.vivo.alphacamera,com.android.camera,com.vivo.bsptest,com.iqoo.engineermode,com.oplus.camera
+ qemu.hw.mainkeys.vivo=0
+ debug.stability.offScreenLayerLeak=false
+ debug.stability.layerLeak=false
+@@ -531,7 +531,7 @@
+ persist.sys.vivo.face.wallpaper.brightness.adjustment=1
+ persist.sys.vivo.face.privacy.brightness.adjustment=1
+ persist.sys.vivo.face.multi=2
+-persist.sys.vivo.face.securecamera=0
++persist.sys.vivo.face.securecamera=1
+ persist.sys.vivo.face.skip_anim=0
+ persist.sys.vivo.face.unlock.support4hidletimeout=0
+ persist.vendor.vivo.support.ese=true
+@@ -572,3 +572,52 @@
+ # https://issuetracker.google.com/issues/452390376 with alias 6
+ ro.build.backported_fixes.alias_bitset.long_list=114
+ # end of file
++
++# OP13 port: processor name shown in Settings > About (read by patched Settings eg.r.A)
++ro.port.cpu_display_name=Snapdragon 8 Elite Mobile Platform
++
++# ---- OP13 port round 10: from vivo X300 Ultra (PD2547) OS7 vendor/build.prop ----
++# Default sounds (files are in /system/media/audio; nothing else sets these)
++ro.config.ringtone=Newborn.ogg
++ro.config.alarm_alert=New_world.ogg
++ro.config.notification_sound=Encounter.ogg
++ro.config.calendar_sound=Arrangement.ogg
++ro.config.message_sound=Fresh.ogg
++ro.config.delete_sound=/system/media/audio/ui/global_delete.ogg
++ro.config.superx_a_sound=/system/media/audio/ui/SuperX_a.ogg
++ro.config.superx_b_sound=/system/media/audio/ui/SuperX_b.ogg
++ro.config.alarm_component_sound=/system/media/audio/ui/success.ogg
++ro.config.musicplayer_open=/system/media/audio/ui/MusicPlayer_open.ogg
++ro.config.musicplayer_close=/system/media/audio/ui/MusicPlayer_close.ogg
++ro.config.battery_sound2=/system/media/audio/ui/LowBattery2.ogg
++# vivo product identity / policy (software side only; no SM8850 platform or panel props)
++ro.vendor.vivo.product.overseas=no
++ro.vendor.vivo.product.solution=QCOM
++ro.vendor.vivo.product.model=PD2547
++ro.vendor.defend.device_type=phone
++vendor.vivo.strict.authority.mode=2
++# vivo retail default: no RescueParty factory-reset/recovery escalation
++persist.sys.disable_rescue=true
++# vivo ART timeouts
++dalvik.vm.finalizer-timeout-ms=300000
++dalvik.vm.thread-suspend-timeout-ms=30000
++
++# OP13 port round 11: cameraserver (CameraProviderManager::initialize) reads this, default "true",
++# and then hides every provider named vendor_qti/0 = all OnePlus cameras (vivo VCF provider absent).
++debug.camera.vcf.provider=false
++
++# OP13 port round 12: OnePlus Camera (oplus-camera-ota-helper system.prop)
++debug.config.media.video.dolby_vision_suports=true
++ro.vendor.camera.res.fmq.size=4194304
++ro.camera.res.fmq.size=4194304
++persist.sys.feature.hdr_vision_app=1
++persist.sys.feature.localhdr_version=2
++persist.sys.feature.uhdr.support=true
++ro.vendor.display.picture_hdr.support=true
++
++# OP13 port round 14c: LTPO. OnePlus composer (libsdmclient SDMDisplay / OplusAdfr2minfps) only runs
++# its adaptive frame rate when this is set; ColorOS sets these in my_product/build.prop (not in DSU).
++persist.oplus.display.vrr=1
++persist.oplus.display.vrr.adfr=2
++persist.oplus.display.vrr.pdfr=1
++ro.surface_flinger.display_update_imminent_timeout_ms=80

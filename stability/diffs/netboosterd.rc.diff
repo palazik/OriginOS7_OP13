@@ -1,0 +1,9 @@
+--- a/system/etc/init/netboosterd.rc
++++ b/system/etc/init/netboosterd.rc
+@@ -1,4 +1,6 @@
+ service netboosterd /system/bin/netboosterd
++    # OP13 port round 10: needs vivo kernel driver /dev/vpsnh (absent on OP13), exits 1 in a loop
++    disabled
+     class main
+     user root
+     group root

@@ -1,0 +1,9 @@
+--- a/vendor/etc/init/vendor.factory.hardware.vivoem@1.0-service.rc
++++ b/vendor/etc/init/vendor.factory.hardware.vivoem@1.0-service.rc
+@@ -1,4 +1,6 @@
+ service vivoem-hal-1-0 /vendor/bin/hw/vendor.factory.hardware.vivoem@1.0-service
++    # OP13 port round 10: crash-loops (vivo-only vendor libs missing); disabled
++    disabled
+     class hal
+     user root
+     group system radio audio

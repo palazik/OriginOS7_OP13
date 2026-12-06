@@ -1,0 +1,5 @@
+# binpatch table: offset old(hex bytes, file order) new
+# target: /vendor/lib64/sensors.qsh.so
+# oplus pick_up_motion type 22 -> 66538 (vivo wake-up pick-up type)
+0xaae7c 1f2003d5 4a7d8052
+0xaae88 ca028052 2a00a072

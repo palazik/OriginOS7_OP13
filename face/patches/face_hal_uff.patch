@@ -1,0 +1,5 @@
+# binpatch table: offset old(hex bytes, file order) new
+# target: /odm/bin/hw/vendor.oplus.hardware.biometrics.face@1.0-service_uff
+# 0x2b928 strb wzr,[x0,#1] -> nop ; 0x32374 cbz w8 -> b (checkToken keeps the full TEE path)
+0x2b928 1f040039 1f2003d5
+0x32374 08030034 18000014

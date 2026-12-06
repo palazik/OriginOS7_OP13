@@ -1,0 +1,18 @@
+Only needed if you repack your images with canned fs_config / file_contexts
+files (mkfs.erofs --fs-config-file / --file-contexts).  A MISSING fs_config
+entry makes mkfs.erofs abort; an extra entry is inert.
+
+--- add to system_fs_config -------------------------------------------------
+system/system/etc/port_fod_type.sh 0 0 0644
+
+--- add to system_file_contexts ---------------------------------------------
+/system/system/etc/port_fod_type\.sh u:object_r:system_file:s0
+
+Notes
+  * The script is run as `sh <script>`, so it never needs the exec bit and
+    never needs an exec-labelled context.  0644 / system_file is right.
+  * Keep both files sorted the way the rest of your entries are; some build
+    scripts assume it.
+  * The three apk / binary patches change files that already exist in your
+    tree, so they need no config entries at all.  If you delete an app's oat/
+    directory (see the guide) the stale entries left behind are harmless.

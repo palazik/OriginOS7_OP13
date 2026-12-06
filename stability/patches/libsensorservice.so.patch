@@ -1,0 +1,7 @@
+# binpatch table: offset old(hex bytes, file order) new
+# target: /system/lib64/libsensorservice.so
+# convertToSensorEvent "bad access: a wrong tag" assert -> return; vendor types copy data[0]
+0x44dcc 83feffb0 eeffff17
+0x45354 80feff90 001840bd
+0x45358 00d80491 201800bd
+0x4535c 82feff90 8afeff17

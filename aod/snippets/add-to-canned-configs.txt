@@ -1,0 +1,30 @@
+Only needed if you repack system.img with canned fs_config / file_contexts
+(mkfs.erofs --fs-config-file / --file-contexts, or make_ext4fs). If your tool
+reads the permissions and labels off the filesystem, skip this.
+
+A MISSING fs_config entry makes mkfs.erofs abort. Extra entries for files that
+do not exist are harmless, so if you delete the oat/ directory (step 4) you can
+just leave its old entries in place.
+
+
+--- append to system_fs_config -------------------------------------------------
+system/system/etc/aod_disp_info 0 0 0644
+
+
+--- append to system_file_contexts ---------------------------------------------
+/system/system/etc/aod_disp_info u:object_r:system_file:s0
+
+
+NOTE ON THE PATH PREFIX
+-----------------------
+The "system/system/..." doubling above is not a typo - it is what canned configs
+look like when the image root itself contains a system/ directory (system-as-root
+/ GSI / DSU layout), which is the case for a ported system.img. On the running
+device that file is at /system/etc/aod_disp_info.
+
+If your tree is laid out so the image root IS /system, drop one level:
+    system/etc/aod_disp_info 0 0 0644
+    /system/etc/aod_disp_info u:object_r:system_file:s0
+
+Match whatever the entries already in your own config files look like - copy the
+shape of a neighbouring /system/etc file such as hosts.

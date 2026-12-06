@@ -1,0 +1,6 @@
+service vivo-vperf-hal-1-0 /vendor/bin/hw/vendor.vivo.hardware.vperf@1.0-service
+    # OP13 port round 10: crash-loops (vivo-only vendor libs missing); disabled
+    disabled
+    class hal
+    user root
+    group root readproc oem_2907 system

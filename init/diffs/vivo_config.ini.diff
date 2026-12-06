@@ -1,0 +1,403 @@
+--- a/vendor/etc/vivo_config.ini
++++ b/vendor/etc/vivo_config.ini
+@@ -1,3 +1,35 @@
++; OP13 port: vivo's FtFeature database (android.util.VivoConfigStoreHelper).
++; Read by /vendor/bin/hw/vendor.vivo.hardware.configstore@1.0-service, which
++; serves vendor.vivo.hardware.configstore.IVivoConfigStore/default. OP13's own
++; vendor ships neither the HAL nor this file, so every vivo feature query
++; returned its default (false).
++;
++; Sections copied verbatim from the vivo X300 Ultra's /vendor/etc/vivo_config.ini,
++; except vivo.hardware.holescreen (see below).
++; INCLUDED: every vivo.software.* / vivo.opt.* feature, plus the four panel-shape
++;           and icon-style sections the UI actually asks for on this device.
++; EXCLUDED: the X300 Ultra display calibration sections - nit curves, colour LUTs,
++;           XDR, eye-protection CCT, DC dimming, MEMC/VSR - they carry panel
++;           numbers that are wrong for this device:
++;           vivo.hardware.colormanager, vivo.hardware.color.management, vivo.hardware.colormanager.unified, vivo.hardware.display.calibration, vivo.hardware.color.mode, vivo.hardware.vds.color.management, vivo.hardware.color.correction, vivo.vicobrightness.curve, vivo.vicosleep.color.temperature, vivo.dark.sleep.eyeprotection, vivo.sleep.screen, vivo.hardware.autoeyecct, vivo.personalized.brightness, vivo.hardware.dc_18_pulse, vivo.hardware.display.xdr, vivo.hardware.display.xdr_video, vivo.hardware.display.partial_update, vivo.hardware.game.sdr2hdr, vivo.hardware.circular.polarizer, vivo.hardware.armv9, vivo.hardware.game.vsr, vivo.hardware.sensorconfig, vivo.hardware.game.memc, vivo.hardware.dolby.mode
++;
++; REMOVED after testing (round 9d): [vivo.software.brightness.unified_mapping] and
++;   [vivo.software.brightness.policy]. With the HAL live these went true for the
++;   first time, and unified_mapping switches LocalDisplayAdapter$BacklightAdapter
++;   .setBacklight() from vivo's SensorConfig.algo2LcmFloatForId() remap to raw
++;   pass-through - which this panel does not accept, so brightness could not be
++;   changed. They were false in every build where brightness worked, and neither
++;   is involved in the animation/blur fix (that is vivo.software.spacesystem).
++;
++; vivo.hardware.holescreen: hole_x restored to vivo's original 680 (round 46).
++; Round 9's change to 720 was wrong: VivoDaemonService reads hole_x/hole_y as the
++; TOP-LEFT of the hole box, not its centre, and lays the camera-active window out
++; as Rect(hole_x-16, hole_y-16, +2*hole_radius+32). With 720 that put a 112px ring
++; centred at (760,80) - 40px right of the real hole and 20px too wide, which is the
++; "big second punch hole" seen during face enrolment. 680/40/40 gives a circle
++; centred at (720,80) r=40, which matches OP13's real hole (measured from
++; oplus_rc_cutout.png: 86x86 mask, centred on x=720, spanning y 37..122).
++
+ [vivo.software.timezonecorrection]
+ 
+ [vivo.software.vivobackupmanager]
+@@ -123,6 +155,10 @@
+ 
+ [vivo.software.multiwindow]
+ 
++[vivo.software.multiwindow.newadvanced]
++is_support_zygote=1
++maxWindowNum=2
++
+ [vivo.software.freeform]
+ 
+ [vivo.software.romstyle]
+@@ -135,8 +171,6 @@
+ 
+ [vivo.software.tpincomingfloat]
+ 
+-[vivo.hardware.colormanager]
+-
+ [vivo.software.wakelockcontrol]
+ 
+ [vivo.software.shutdown.card]
+@@ -146,13 +180,6 @@
+ [vivo.software.network_analyser]
+ is_support_zygote=1
+ 
+-[vivo.opt.notification.focusmode]
+-version=2
+-watch_version=2
+-inquire_phone=true
+-support_skip_holiday=true
+-is_support_learning_mode=true
+-
+ [vivo.opt.notification.secondly_inquiry]
+ notifyversion=0
+ 
+@@ -259,6 +286,7 @@
+ 
+ [vivo.software.iconredraw]
+ feature_darkicon=true
++vmic_icons_replace=true
+ 
+ [vivo.cold_iconstyle_follow]
+ 
+@@ -270,15 +298,41 @@
+ 
+ [vivo.software.remotedisplayaiime]
+ 
++[vivo.software.delay.chinbar]
++
++[vivo.software.systemcorner]
++support=true
++
+ [vivo.software.notification.secretSpace]
+ 
++[vivo.software.longshotshellcommand]
++
+ [vivo.opt.notification.local_notification_control]
+ version=1
+ have_null_check=true
+ 
+-[vivo.software.longshotshellcommand]
+-
+ [vivo.software.nightpearl]
++; OP13 port, round 67. This section is intentionally EMPTY.
++;
++; Round 64 added nightpearl_style_serial=support_full_screen=1,... here on the
++; theory that r4.h.x (the field that unhides the full screen AOD toggle) came
++; from FtFeature.getFeatureAttribute("vivo.software.nightpearl", ...). That was
++; wrong - it did nothing after flashing, because r4.h.<init> actually reads:
++;
++;     r4.j.j("/sys/lcm/aod_disp_info")      <- a vivo panel-driver sysfs node
++;
++; and sets x = true only when that string contains support_full_screen=1|2|3
++; AND ro.vivo.keyguard_full_aod.enable == "1" AND r4.h.u().
++;
++; The OnePlus 13 kernel has no /sys/lcm at all and sysfs refuses mkdir (EPERM),
++; so the node cannot be provided from userspace. The fix instead repoints that
++; one read in NightPearlUI.apk at /system/etc/aod_disp_info, which this port
++; ships. See that file and backup/round67/.
++;
++; The other two gates already passed on this device with no changes:
++;   ro.vivo.keyguard_full_aod.enable = 1   (stock value, not set by the port)
++;   r4.h.u(): !isOverSeas && getRomVersion() >= 15.0
++;             -> ro.vivo.product.overseas=no, ro.vivo.os.version=16.0
+ 
+ [vivo.software.outboardroaming]
+ 
+@@ -290,20 +344,22 @@
+ 
+ [vivo.software.roamingoptimization]
+ 
+-[vivo.hardware.iclocationconfig]
+-IsUsingdp=1
++[vivo.software.realtimeblur]
+ 
+-[vivo.software.waveeffect]
++[vivo.software.spacesystem]
++version=3
+ 
+-[vivo.software.upslide.back.hiboard]
++[vivo.software.csc]
++
++[vivo.software.ir.position]
++ir-position=1
+ 
+ [vivo.software.smartwifi]
+ support_wifi2wifi=true
+ wifi2wifi_default_on=true
+ support_staap_concurrency=true
+-ShowWifiIconWhenWifi2MobileEnabled=true
+-support_apgc_connect=true
+ support_11ax_hotspot=true
++support_sap_160m=true
+ 
+ [vivo.software.wlan2celluar]
+ support=true
+@@ -317,52 +373,43 @@
+ dualwifi_support=true
+ dualwifi_enabled=false
+ thermalthrottling=true
++dualwifi_wifitowifi=true
++version=3
+ 
+-[vivo.hardware.underlight]
+-light_left=229
+-light_top=4
+-light_right=250
+-light_bottom=19
+-
+-[vivo.hardware.color.mode]
+-color_temperature_type=3
+-color_temperature_use_matrix=true
++[vivo.software.dlt]
++dltSupport=true
++dltCapibilities=3
++dltEnable=1
++
++[vivo.software.wifi.icconfig]
++SUP_INC=true
++SUP_DEC=true
+ 
+-[vivo.hardware.color.management]
++[vivo.software.wifiview]
++enabled=true
+ 
+-[vivo.hardware.LTM]
+-enable_dynamic_auto_refresh=true
++[vivo.software.paper.eyepro]
++version=v2.0
++used_aosp_matrix=true
++paper_half_saturation=40
++paper_soft_saturation=70
+ 
+ [vivo.software.game.eyepro]
++version=3.0
+ 
+-[vivo.software.video.sdr2hdr]
+-
+-[vivo.hardware.display.vivo_smoothbrightness]
+-
+-[vivo.hardware.dcdiming]
+-version=v1.0
+-dev_mode=true
+-
+-[vivo.software.brightness.policy]
+-version=2.0
+-hdr_remap=true
+-hbm_bl_lvl=true
+-
+-[vivo.hardware.display.calibration]
+-support_100nit_lut=true
+-brightness_level_max=20
+-brightness_level_min=4
+-brightness_level_step=800
+-
+-[vivo.hardware.display.xdr]
+-xdr_switch_time=1500
++[vivo.software.upslide.back.hiboard]
+ 
+-[vivo.hardware.display.xdr_video]
+-app_hdr=true
++[vivo.software.black.graywatcher]
++power_detect=true
+ 
+-[vivo.vicobrightness.curve]
++[vivo.software.hbm.policy]
++peak=true
++tmp_policy_type=1
++tmp_limit_policy=true
++app_limit_policy=true
+ 
+-[vivo.vicosleep.color.temperature]
++[vivo.aod.brightness]
++version=1.0
+ 
+ [vivo.software.refreshrate.policy]
+ ltpo_gray_limit=true
+@@ -370,64 +417,133 @@
+ [vivo.software.refreshrate.config]
+ support_standard_high=true
+ 
+-[vivo.hardware.video.memc]
+-version=nova
++[vivo.software.default.resolution]
++default_res=1260x2772
+ 
+-[vivo.hardware.display.partial_update]
++[vivo.software.multiple.resolution]
+ 
+-[vivo.hardware.color.correction]
++[vivo.software.video.sdr2hdr]
+ 
+-[vivo.hardware.game.sdr2hdr]
+-version=nova3.0
+-plan=B
++[vivo.software.boostmode]
+ 
+-[vivo.hardware.holescreen]
+-hole_x=682
+-hole_y=38
+-hole_radius=38
+-cliptype=native
+-align=middle
++[vivo.software.asyncanimboost]
++
++[vivo.software.quickopenapp]
++
++[vivo.software.motionblur]
++
++[vivo.software.systemreverse]
++
++[vivo.software.cdrx_sleep]
+ 
+ [vivo.hardware.roundphone]
+ cliptype=native
+ fromres=true
+ 
+-[vivo.hardware.armv9]
++[vivo.hardware.holescreen]
++hole_x=680
++hole_y=40
++hole_radius=40
++hole_screen_stage=1
++cliptype=native
++align=middle
+ 
+-[vivo.hardware.game.memc]
+-version=nova
++[vivo.software.vehiclemovement]
+ 
+-[vivo.software.systemreverse]
++[vivo.software.static_scene_game_policy]
+ 
+-[vivo.software.monstermode]
++[vivo.software.immersive.v2]
++vivo-support=1
+ 
+-[vivo.software.lockAntennaForCamera]
++[vivo.software.waveeffect]
+ 
+-[vivo.software.realtimeblur]
++[vivo.software.vglasseffect]
+ 
+-[vivo.software.spacesystem]
+-version=3
+-level=0
+-lite=8
++[vivo.software.claimfreetraffic]
+ 
+-[vivo.software.asyncanimboost]
++[vivo.software.live_assistant]
++live_assistant=true
+ 
+-[vivo.software.quickopenapp]
++[vivo.opt.notification.focusmode]
++version=2
++watch_version=2
++inquire_phone=true
++support_skip_holiday=true
++is_support_learning_mode=true
+ 
+-[vivo.software.motionblur]
++[vivo.software.romunfair]
+ 
+-[vivo.hardware.game.vsr]
+-version=1
++[vivo.software.game_preferred_cell]
+ 
+-[vivo.software.vglasseffect]
++[vivo.software.smartkeybacktap]
++is_support_guide_notify=false
+ 
+-[vivo.hide.nr.switch]
++[vivo.software.support.preview_layer_merge]
+ 
+-[vivo.software.immersive.v2]
++[vivo.software.spatialscene]
++
++; --- OP13 port, round 64 -------------------------------------------------
++; Software-only feature declarations. Deliberately NOT adding any of the 26
++; missing [vivo.hardware.*] sections from vivo's original config (colormanager,
++; display.xdr, dc_18_pulse, game.memc, autoeyecct, circular.polarizer,
++; display.calibration, sensorconfig, armv9 ...): those describe X300 Ultra
++; display/sensor silicon the OnePlus 13 does not have, and declaring them makes
++; OriginOS call vivo display HALs that are absent here - a realistic route to a
++; black screen or a display-service crash loop. They are almost certainly why
++; those sections were stripped from this port to begin with.
++
++; Blur / system visual effects. Checked by SystemUI and SystemUIPlugin, which is
++; where the window blur is implemented. Absent from vivo's original config too,
++; so this is an addition rather than a restore - but it is software-only, so the
++; worst case is that it changes nothing.
++[vivo.software.systemeffect]
+ vivo-support=1
+ 
+-[vivo.software.vehiclemovement]
+-thermal_level=70
++; Restored verbatim from vivo/vendor/etc/vivo_config.ini (present in vivo's
++; original, dropped in this port). Software brightness handling, checked by
++; NightPearlUI - relevant to AOD brightness behaviour.
+ 
+-[vivo.software.support.preview_layer_merge]
++
++
++
++; --- OP13 port, OS7 round 10 -----------------------------------------------
++; Software sections present in the OriginOS 7 (X300 Ultra) vendor vivo_config.ini
++; but missing from the OS6-derived base. Same rule as round 64: no vivo.hardware.*
++; and no brightness/display-calibration/LCM sections (X300 panel silicon), and no
++; vblurnpu (vivo NPU blur path) / dualsoftap (vendor wifi capability).
++
++[vivo.software.agent.skill]
++
++[vivo.opt.notification.significance_noti]
++
++[vivo.software.originui.feature]
++feature_version=17.2
++
++[vivo.software.ae.freedrag.uni]
++
++[vivo.software.unified_monitor]
++
++[vivo.software.slide_to_interrupt]
++4g-vivo-no-support=1
++
++[vivo.opt.bgc.threads.count]
++
++[vivo.software.glasseffectos7]
++
++[vivo.software.liquidfusion]
++
++[vivo.software.multitask]
++version=2.0
++
++[vivo.software.multitask.realtime.active]
++
++[vivo.software.multitask.launcherslide]
++
++[vivo.software.recents]
++horizontal_swipe_fast_start_app = true
++
++[vivo.magnifier.liquid]
++is_support_zygote=1
++; vivo.hardware.armv9: CPU-architecture flag, true for SM8750 as well (not panel hardware).
++[vivo.hardware.armv9]
+ 

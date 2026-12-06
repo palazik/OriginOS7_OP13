@@ -1,0 +1,6 @@
+# binpatch table: offset old(hex bytes, file order) new
+# target: /system/bin/init (vivo init; the port renames it init.real)
+# 0x1f413c: bt_log bootloader-identity gate -> always continue boot
+# 0x1f5838: SelinuxSetEnforcement -> permissive branch
+0x1f413c 2002f837 e3000014
+0x1f5838 00030034 18000014

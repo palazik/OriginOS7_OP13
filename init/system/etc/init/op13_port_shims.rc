@@ -1,0 +1,86 @@
+# OriginOS 7 -> OnePlus 13 port shims (kernel nodes vivo apps expect but the OP13 kernel lacks).
+
+# (round 10) The com.vivo.pie powercap tmpfs shim was removed together with system/app/Libra,
+# exactly as in the OS6 port (round 5): the shim did not stop the crash loop.
+
+# First-boot setting defaults (see /system/etc/op13_port_defaults.sh).
+# Same pattern as AOSP's console service and the OS6 port's port_amc_tune: init may only
+# transition into the shell domain; uid 2000 holds WRITE_SECURE_SETTINGS.
+service op13_port_defaults /system/bin/sh /system/etc/op13_port_defaults.sh
+    class late_start
+    user shell
+    group shell
+    seclabel u:r:shell:s0
+    oneshot
+    disabled
+
+on property:sys.boot_completed=1
+    start op13_port_defaults
+
+# ---- Fingerprint (OS6 originos6-oneplus-fod-fix, Fix A + round 32) ----
+# Report an under-display ultrasonic sensor without patching any .jar: vivo's
+# FingerprintHelper.parseConfig() (vivo-framework.jar on OS7) reads /sys/fp_id/fp_id,
+# which cannot exist here, then falls back to Settings.System fp_type/fp_manufacturer/
+# fp_module. Must land before AuthService registers sensors.
+service port_fod_type /system/bin/sh /system/etc/port_fod_type.sh
+    class main
+    user root
+    group root
+    seclabel u:r:shell:s0
+    oneshot
+    disabled
+
+on post-fs-data
+    start port_fod_type
+    # OPlus UFF fingerprint HAL calibration/enrol props (proven live on OS6, round 32)
+    setprop vendor.fingerprint.cali 1
+    setprop vendor.fingerprint.aidl.support 1
+    setprop vendor.fingerprint.meminfo 1
+    setprop persist.vendor.fingerprint.optical.support 1
+    setprop persist.vendor.fingerprint.version "UFF V1.0.0.0"
+
+# ---- Alert slider (OS6 oneplus-alert-slider-fix, credit palaziks) ----
+# vivo has no slider code; follow oplus,hall_tri_state_key + /proc/tristatekey/tri_state and
+# set the ringer mode. Root is required (cmd audio set-ringer-mode silently no-ops as shell);
+# u:r:shell:s0 is entered via sh (shell_exec). Reading the proc node needs the vendor CIL rule.
+service port_tristate_slider /system/bin/sh /system/etc/port_tristate_slider.sh
+    class late_start
+    user root
+    group root input
+    seclabel u:r:shell:s0
+    disabled
+
+on property:sys.boot_completed=1
+    start port_tristate_slider
+
+# ---- OnePlus Camera (round 12, originos-oplus-camera-ota-helper baked into the images) ----
+# Data dirs the module's service.sh created (owners/modes unchanged; init applies file_contexts).
+on post-fs-data
+    mkdir /data/system/camera_rus 0777 system system
+    mkdir /data/vendor/camera_process 0777 camera camera
+    mkdir /data/vendor/camera_process/0 0777 camera camera
+    mkdir /data/vendor/camera_process/0/app_data 0777 camera camera
+    mkdir /data/vendor/camera_process/livephoto 0777 camera camera
+    mkdir /data/vendor/cam_alog 0777 camera camera
+    mkdir /data/vendor/camera_rus 0777 camera camera
+
+# Auxiliary/privileged camera app lists: build.prop has the same values; set again here after
+# persistent props are loaded, so a stale persisted value cannot drop com.oplus.camera.
+on property:sys.boot_completed=1
+    setprop persist.camera.privapp.list "org.codeaurora.snapcam,com.android.camera,com.oplus.camera"
+    setprop persist.vendor.camera.privapp.list "org.codeaurora.snapcam,com.oplus.camera"
+    start port_oplus_camera_grants
+
+# Runtime permissions + appops for the OPlus camera/gallery/AI apps (pm/appops need root).
+service port_oplus_camera_grants /system/bin/sh /system/etc/port_oplus_camera_grants.sh --now
+    class late_start
+    user root
+    group root
+    seclabel u:r:shell:s0
+    oneshot
+    disabled
+
+# Full-screen AOD: OnePlus panel driver applies its own AOD brightness on LP2 (DOZE_SUSPEND).
+# 0 = 50 nit (ColorOS SystemUI lowers it in the dark; nothing on vivo writes it) -> 1 = low.
+on property:sys.boot_completed=1
+    write /sys/kernel/oplus_display/aod_light_mode_set 1

@@ -1,0 +1,4 @@
+# binpatch table: offset old(hex bytes, file order) new
+# target: /system/bin/bspconfig_tool
+# 0x81178: same bt_log gate (random-delay reboot as "vinit") -> normal PASS exit
+0x81178 2002f837 13010014

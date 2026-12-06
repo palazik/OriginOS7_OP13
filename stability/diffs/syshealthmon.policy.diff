@@ -1,0 +1,21 @@
+--- a/vendor/etc/seccomp_policy/syshealthmon.policy
++++ b/vendor/etc/seccomp_policy/syshealthmon.policy
+@@ -65,3 +65,18 @@
+ unlinkat: 1
+ gettid: 1
+ madvise: 1
++# OP13 port round 10: syscalls newer bionic (Android 17 runtime APEX) may issue
++clone3: 1
++rseq: 1
++membarrier: 1
++set_robust_list: 1
++prlimit64: 1
++clock_nanosleep: 1
++nanosleep: 1
++getppid: 1
++sched_yield: 1
++statx: 1
++close_range: 1
++faccessat2: 1
++tgkill: 1
++lseek: 1

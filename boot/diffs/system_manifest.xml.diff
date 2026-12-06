@@ -1,0 +1,11 @@
+--- a/system/etc/vintf/manifest.xml
++++ b/system/etc/vintf/manifest.xml
+@@ -13,7 +13,7 @@
+         <transport>hwbinder</transport>
+         <fqname>@1.0::ISensorManager/default</fqname>
+     </hal>
+-    <hal format="hidl" max-level="8">
++    <hal format="hidl">
+         <name>android.hidl.memory</name>
+         <transport arch="32+64">passthrough</transport>
+         <fqname>@1.0::IMapper/ashmem</fqname>

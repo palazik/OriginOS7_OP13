@@ -1,0 +1,5 @@
+# OP13 port: OnePlus "touchpanel" input device. The touch IC reports a screen-off double tap as
+# KEY_F4 (62) - only while the panel is in low-power gesture mode (screen off / AOD).
+# Mapped to POWER (not WAKEUP) so vivo wakes through its power-key path, with its screen-on animation.
+key 62    POWER
+key 142   SLEEP

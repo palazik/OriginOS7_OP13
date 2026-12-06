@@ -1,0 +1,13 @@
+--- a/system_ext/etc/init/frameworks_utils_service.rc
++++ b/system_ext/etc/init/frameworks_utils_service.rc
+@@ -5,7 +5,9 @@
+ #===============================================================================
+ 
+ service frameworks-utils-service /system_ext/bin/frameworks_utils_service.sh
+-    interface aidl vendor.qti.qesdsys.IQesdSys/default
++    # OP13 port round 10: lazy start removed - the FrameworksUtils app it launches is not in this ROM,
++    # so every request from the OP13 qesdhal re-ran this script and it exited 255 (52x per boot).
++    # interface aidl vendor.qti.qesdsys.IQesdSys/default
+     user system
+     group system
+     disabled

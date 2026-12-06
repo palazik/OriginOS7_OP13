@@ -1,0 +1,8 @@
+vendor/bin/hw/vendor.vivo.hardware.configstore@1.0-service
+vendor/etc/init/vendor.factory.hardware.vivoem@1.0-service.rc
+vendor/etc/init/vendor.vivo.hardware.bspservice@1.0-service.rc
+vendor/etc/init/vendor.vivo.hardware.configstore@1.0-service.rc
+vendor/etc/init/vendor.vivo.hardware.vperf@1.0-service.rc
+vendor/etc/vivo_config.ini
+vendor/lib64/libiniparser.so
+vendor/overlay/VivoFrameworksResRRO.apk

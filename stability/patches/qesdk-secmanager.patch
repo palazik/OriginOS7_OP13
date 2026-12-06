@@ -1,0 +1,4 @@
+# binpatch table: offset old(hex bytes, file order) new
+# target: /vendor/bin/qesdk-secmanager
+# 0x9540: bl AServiceManager_waitForService(IQesdSys) -> mov x0,xzr (handled null path)
+0x9540 48180094 e0031faa
