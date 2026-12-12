@@ -1,0 +1,10 @@
+--- a/system/etc/SensorConfig/SensorFrameworkConfig.json
++++ b/system/etc/SensorConfig/SensorFrameworkConfig.json
+@@ -2,6 +2,7 @@
+  "CameraCurvePromotion": 1,
+  "EngineModeRejectReduceSar": 1,
+  "UnderDisplayLight": 1,
++ "mUseLightCoverSensor": 1,
+  "DriverProxTempCali": 1,
+  "MaxBrightness": 7031,
+  "MultilevelBright": 1,

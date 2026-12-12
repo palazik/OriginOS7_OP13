@@ -6,6 +6,7 @@
   - FOD type, alert slider + DT2W service
   - AOD low light mode (`aod_light_mode_set` = 1 at boot: no brightness jump going into full-screen AOD)
   - first-boot defaults
+  - `port_ltpo` service: LTPO min fps, see [`ltpo/`](../ltpo)
 - `system/etc/op13_port_defaults.sh`: one-shot settings at boot_completed (e.g. `realtime_blur_state 1`).
 - `diffs/system_build.prop.diff`: every prop the port adds. Highlights:
   - `ro.port.cpu_display_name`: Settings CPU name.

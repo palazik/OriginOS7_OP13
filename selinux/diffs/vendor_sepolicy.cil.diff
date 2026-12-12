@@ -1,6 +1,6 @@
 --- a/vendor/etc/selinux/vendor_sepolicy.cil
 +++ b/vendor/etc/selinux/vendor_sepolicy.cil
-@@ -22090,3 +22090,1866 @@
+@@ -22090,3 +22090,1873 @@
  (typeattribute base_typeattr_238_202404)
  (typeattributeset base_typeattr_238_202404 (and (domain) (not (dumpstate_202404 init_202404))))
  
@@ -1867,3 +1867,10 @@
 +(allow remosaic_daemon adsprpcd_file (lnk_file (ioctl read getattr lock map open watch watch_reads)))
 +(allow hal_camera_default hal_sendextcamcmd_hwservice (hwservice_manager (add find)))
 +(allow hal_vibrator_default vendor_default_prop (file (read open getattr map)))
++(allow shell vendor_hal_vnddisplayconfig_service (service_manager (find)))
++(allow shell hal_graphics_composer_server (binder (call transfer)))
++(allow hal_graphics_composer_server shell (binder (transfer)))
++(allow shell vendor_sysfs_graphics (dir (search open read getattr)))
++(allow shell vendor_sysfs_graphics (file (read open getattr)))
++(allow shell sysfs (file (read open getattr)))
++(allow shell sysfs_graphics_ffl (file (read write open getattr)))

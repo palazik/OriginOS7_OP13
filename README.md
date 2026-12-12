@@ -30,6 +30,7 @@ OnePlus 13 stock vendor/odm. Then apply the folders you need to the unpacked par
 | [camera](camera) | cameraserver patches, OnePlus Camera, dock camera |
 | [aod](aod) | normal + full-screen AOD, AOD brightness |
 | [sensors](sensors) | raise to wake, vivo motion, auto brightness |
+| [ltpo](ltpo) | LTPO idle refresh (ADFR min fps), work in progress |
 | [vibration](vibration) | OnePlus vibrator HAL for vivo effects, ringtone haptics that follow the sound |
 | [dt2w_alert_slider](dt2w_alert_slider) | double tap to wake, alert slider |
 | [common](common) | shared helpers (`binpatch.py`, APK dex patch helper) |

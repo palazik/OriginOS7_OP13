@@ -84,3 +84,16 @@ service port_oplus_camera_grants /system/bin/sh /system/etc/port_oplus_camera_gr
 # 0 = 50 nit (ColorOS SystemUI lowers it in the dark; nothing on vivo writes it) -> 1 = low.
 on property:sys.boot_completed=1
     write /sys/kernel/oplus_display/aod_light_mode_set 1
+
+# ---- LTPO / ADFR min fps (round 17) ----
+# vivo never sends OnePlus' "SA min fps" to the composer; port_ltpo.sh sends what ColorOS sends
+# (IDisplayConfig setQsyncMode 0x5cc081xx by brightness). Needs the vendor CIL rules for shell.
+service port_ltpo /system/bin/sh /system/etc/port_ltpo.sh
+    class late_start
+    user root
+    group root graphics system
+    seclabel u:r:shell:s0
+    disabled
+
+on property:sys.boot_completed=1
+    start port_ltpo
