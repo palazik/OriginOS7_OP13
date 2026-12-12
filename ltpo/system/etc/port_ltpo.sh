@@ -1,6 +1,6 @@
 #!/system/bin/sh
 #
-# OriginOS 7 port - OnePlus 13 LTPO (ADFR "SA min fps"), round 17 (+ round 18: re-send on every mode change, test_te readout).
+# OriginOS 7 port - OnePlus 13 LTPO (ADFR "SA min fps"), round 17 (+ round 18: re-send on every mode change, test_te readout, real refresh rate overlay).
 #
 # What ColorOS does (captured live on ColorOS 16, logs_cos_ltpo/):
 #   system_server OPlusSAManager picks a min fps from the panel brightness
@@ -27,10 +27,16 @@ BL=/sys/class/backlight/panel0-backlight/brightness
 TE=/sys/kernel/oplus_display/test_te
 BASE=1556119936   # 0x5cc08180
 
-# Real panel refresh readout (what ColorOS's refresh-rate indicator shows). Android's
-# "show refresh rate" overlay only shows the SurfaceFlinger mode (120/90/60) and can never show
-# the LTPO idle rate. Opt in with:  setprop debug.port.ltpo_te 1
-# then the actual panel rate is in  getprop debug.port.panel_hz  and  logcat -s port_ltpo.
+OVJAR=/system/etc/port_refreshrate.jar
+OVCLS=com.port.refreshrate.Main
+
+# Real panel refresh rate (what ColorOS's indicator shows; SurfaceFlinger's overlay only shows the
+# mode 120/90/60). Developer options "Show refresh rate" (patched Settings) writes
+# Settings.Global port_refresh_overlay; then the TE counter goes on and port_refreshrate.jar
+# (root app_process, its own top SurfaceFlinger layer) draws it in the stock overlay style.
+# Without the overlay: setprop debug.port.ltpo_te 1 and read getprop debug.port.panel_hz.
+ovpid=""
+ov_running() { [ -n "$ovpid" ] && kill -0 "$ovpid" 2>/dev/null; }
 
 # wait for the composer's IDisplayConfig
 n=0
@@ -40,14 +46,31 @@ until service check "$SVC" 2>/dev/null | grep -q ': found'; do
 done
 log -t $TAG "started"
 
-last=""; lastr=""; te=0; lasthz=""
+last=""; lastr=""; te=0; lasthz=""; ov=0; tick=0
 while true; do
-    want=$(getprop debug.port.ltpo_te); [ "$want" = 1 ] || want=0
+    # overlay toggle: checked every 2 s (one binder call), app restarted if it was killed
+    if [ $((tick % 2)) = 0 ]; then
+        o=$(settings get global port_refresh_overlay 2>/dev/null); [ "$o" = 1 ] || o=0
+        if [ $o = 1 ]; then
+            if ! ov_running; then
+                CLASSPATH=$OVJAR app_process /system/bin $OVCLS </dev/null >/dev/null 2>&1 &
+                ovpid=$!
+                [ $ov = 0 ] && log -t $TAG "refresh rate overlay on"
+            fi
+        elif [ $ov = 1 ]; then
+            ov_running && kill "$ovpid"
+            ovpid=""
+            log -t $TAG "refresh rate overlay off"
+        fi
+        ov=$o
+    fi
+    tick=$((tick + 1))
+    want=$(getprop debug.port.ltpo_te); [ "$want" = 1 ] || want=$ov
     if [ "$want" != "$te" ]; then
         echo $want > $TE 2>/dev/null; te=$want
         [ $te = 0 ] && { setprop debug.port.panel_hz ""; lasthz=""; }
     fi
-    if [ $te = 1 ]; then
+    if [ $te = 1 ] && [ "$(getprop debug.port.ltpo_te)" = 1 ]; then
         hz=$(cat $TE 2>/dev/null)
         if [ "$hz" != "$lasthz" ]; then
             setprop debug.port.panel_hz "$hz"; log -t $TAG "panel refresh ${hz} Hz"; lasthz=$hz

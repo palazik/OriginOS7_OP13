@@ -1,0 +1,3 @@
+package android.view; public final class SurfaceControl {
+ public static final class Builder { public Builder(){} public Builder setName(String n){throw null;} public Builder setBufferSize(int w,int h){throw null;} public Builder setFormat(int f){throw null;} public Builder setOpaque(boolean o){throw null;} public SurfaceControl build(){throw null;} }
+ public static class Transaction { public Transaction(){} public Transaction setLayer(SurfaceControl s,int z){throw null;} public Transaction setPosition(SurfaceControl s,float x,float y){throw null;} public Transaction setAlpha(SurfaceControl s,float a){throw null;} public Transaction setVisibility(SurfaceControl s,boolean v){throw null;} public Transaction remove(SurfaceControl s){throw null;} public void apply(){} } }

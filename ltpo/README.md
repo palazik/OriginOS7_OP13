@@ -31,15 +31,30 @@ Needs the `shell` rules at the end of [`selinux/diffs/vendor_sepolicy.cil.diff`]
 - `config/system_fs_config`: `system/system/etc/port_ltpo.sh 0 0 0644`
 - `config/system_file_contexts`: `/system/system/etc/port_ltpo\.sh u:object_r:system_file:s0`
 
-## Checking it
-Android's "Show refresh rate" overlay shows the **SurfaceFlinger mode** (120/90/60) only, so it can't show
-LTPO idle rates. ColorOS's indicator reads the panel's TE counter instead. The same counter is exposed here:
-```
-adb shell setprop debug.port.ltpo_te 1
-adb shell getprop debug.port.panel_hz     # keep the screen still: 1 at normal brightness, 10/30 when dim
-adb shell logcat -s port_ltpo
-adb shell setprop debug.port.ltpo_te 0
-```
-The kernel log shows the commands too: `adb shell logcat -b kernel | grep ADFR`.
+## "Show refresh rate" with the real rate
+Android's "Show refresh rate" overlay shows the **SurfaceFlinger mode** (120/90/60), so it reads 120 while the
+panel idles at 1 Hz. ColorOS's indicator reads the panel's TE counter (`oplus_display/test_te`) instead.
+vivo's SurfaceFlinger can't be fed the real rate (the OnePlus composer has no refresh-rate debug callback; vivo's
+own "Promotion" path needs vivo's `/sys/lcm/ltpo_mode`), so:
+
+- **Settings** ([`settings/tools/patch_settings_refreshrate.py`](../settings/tools/patch_settings_refreshrate.py)):
+  the developer-options toggle writes `Settings.Global port_refresh_overlay` instead of SurfaceFlinger code 1034.
+- **`port_ltpo.sh`** watches that setting, turns the TE counter on (writes `test_te` only on a change: writing
+  1 twice gives a kernel "unbalanced irq enable" warning) and runs the indicator.
+- **`system/etc/port_refreshrate.jar`** ([source](refreshrate_overlay), `build.sh` needs only javac + d8):
+  `CLASSPATH=... app_process /system/bin com.port.refreshrate.Main` as root. It creates its own top-most
+  SurfaceFlinger layer (like the stock overlay; Settings hides app overlays, and Android 16+ refuses window
+  sessions to processes it didn't start) and draws the TE value the stock way: AOSP `SevenSegmentDrawer`
+  digits, red (60 Hz and below) to green (120 Hz), 80% alpha, same place and size (pixel-compared with the
+  stock overlay at 1080p; scales with the resolution setting). Reads `test_te` every 200 ms; a single redraw
+  doesn't wake the panel, so it shows 1 Hz while idle.
+- `config/system_fs_config`: `system/system/etc/port_refreshrate.jar 0 0 0644`,
+  `config/system_file_contexts`: `/system/system/etc/port_refreshrate\.jar u:object_r:system_file:s0`
+
+Live-tested (root, bind-mounted Settings): toggle on -> red "1" idle, green "120" scrolling, shown over
+Settings too; toggle off -> gone. *(not flashed yet)*
+
+Without the overlay: `adb shell setprop debug.port.ltpo_te 1` then `adb shell getprop debug.port.panel_hz`.
+The kernel log shows the ADFR commands: `adb shell logcat -b kernel | grep ADFR`.
 
 Images: **system**, **vendor**.

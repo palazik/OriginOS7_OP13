@@ -1,0 +1,1 @@
+package android.view; public interface WindowManager extends ViewManager { public static class LayoutParams extends ViewGroup.LayoutParams { public int gravity, x, y, layoutInDisplayCutoutMode; public float alpha; public LayoutParams(int w,int h,int t,int f,int fmt){super(w,h);} public final void setTitle(CharSequence t){} } }

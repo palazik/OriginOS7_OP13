@@ -1,0 +1,1 @@
+package android.view; public class View { public View(android.content.Context c){} public void setBackgroundColor(int c){} public void setPadding(int a,int b,int c,int d){} public void invalidate(){} protected void onDraw(android.graphics.Canvas c){} }
